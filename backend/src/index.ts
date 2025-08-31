@@ -4,7 +4,7 @@ dotenv.config();
 
 import express, { Request, Response } from 'express';
 import mongoose from 'mongoose';
-import cors from 'cors';
+import cors,{ CorsOptions } from 'cors';
 import authRoutes from './routes/auth';
 import usersRoutes from './routes/users';
 import startupsRoutes from './routes/startups';
@@ -30,15 +30,51 @@ console.log('🔐 JWT_SECRET length:', process.env.JWT_SECRET?.length || 0);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors({
-  origin: [
-    'https://africanfintechindex.netlify.app',
-    'http://localhost:5173',
-  ],
-  credentials: true,
+// app.use(cors({
+//   origin: [
+//     'https://africanfintechindex.netlify.app',
+//     'http://localhost:5173',
+//   ],
+//   credentials: true,
+//   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+//   allowedHeaders: ['Content-Type', 'Authorization']
+// }));
+const allowedOrigins = [
+  'https://africanfintechindex.netlify.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+
+// Netlify preview / branch deploys like:
+// https://deploy-preview-123--africanfintechindex.netlify.app
+// https://feature-x--africanfintechindex.netlify.app
+const netlifyPattern = /^https:\/\/[a-z0-9-]+--africanfintechindex\.netlify\.app$/i;
+
+const corsOptions: CorsOptions = {
+  origin(origin, cb) {
+    if (!origin) return cb(null, true); // curl/server-to-server
+    if (allowedOrigins.includes(origin) || netlifyPattern.test(origin)) return cb(null, true);
+    return cb(new Error(`CORS blocked: ${origin}`));
+  },
+  credentials: true, // set to false if you don't use cookies
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'Accept',
+    'Accept-Language',
+    'X-Requested-With',
+    'Cache-Control',
+    'Pragma'
+  ],
+  exposedHeaders: ['Content-Length', 'X-Request-Id'],
+};
+
+app.use(cors(corsOptions));
+// Explicitly answer preflight across the board
+app.options('*', cors(corsOptions));
+
+
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ limit: '20mb', extended: true }));
 
