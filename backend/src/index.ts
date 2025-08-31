@@ -34,7 +34,6 @@ app.use(cors({
   origin: [
     'https://africanfintechindex.netlify.app',
     'http://localhost:5173',
-    'https://africanfintechindex.netlify.app/'
   ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
