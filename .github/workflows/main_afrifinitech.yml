@@ -32,8 +32,9 @@ jobs:
           cd backend
           rm -rf dist node_modules/.cache
           
-          # Then run the build
-          npm run build
+          # Use npx tsc directly to avoid workspace issues
+          npx tsc
+          
           # Verify the build output
           echo "=== Build verification ==="
           ls -la dist/
