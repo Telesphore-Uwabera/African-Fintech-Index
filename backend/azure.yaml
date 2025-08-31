@@ -1,5 +1,6 @@
 # Azure App Service Configuration
 # This file configures the Azure Web App deployment
+# Web App Name: african-fintech-index-ezbxakeecxcqdufu
 
 # Application Settings
 appSettings:
