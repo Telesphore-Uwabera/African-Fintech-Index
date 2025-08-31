@@ -15,4 +15,8 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
+  // Set environment variables for local development
+  define: {
+    'import.meta.env.VITE_API_URL': JSON.stringify('/api')
+  }
 })
