@@ -26,10 +26,12 @@ jobs:
 
       - name: Build backend
         run: |
+          # Install dependencies at root level (workspace configuration)
+          npm install
+          
           cd backend
           rm -rf dist node_modules/.cache
-          # First, ensure package-lock.json is in sync
-          npm install
+          
           # Then run the build
           npm run build
           # Verify the build output
@@ -71,7 +73,8 @@ jobs:
           fi
           
           cp backend/package.json deployment/
-          cp backend/package-lock.json deployment/
+          # Copy root package-lock.json for workspace dependencies
+          cp package-lock.json deployment/
           
           # Ensure all dependencies are included
           echo "=== Deployment package contents ==="
