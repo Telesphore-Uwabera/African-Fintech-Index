@@ -111,10 +111,10 @@ jobs:
           echo "=== Checking backend/dist contents ==="
           ls -la backend/dist/
           
-          # Copy dist contents (with error handling)
+          # Copy dist folder with structure (with error handling)
           if [ -d "backend/dist" ] && [ "$(ls -A backend/dist)" ]; then
             echo "✅ dist folder exists and has content"
-            cp -r backend/dist/* deployment/
+            cp -r backend/dist deployment/
           else
             echo "❌ dist folder is missing or empty!"
             echo "=== Backend directory contents ==="
