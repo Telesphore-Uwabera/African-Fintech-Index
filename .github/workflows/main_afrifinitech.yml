@@ -60,12 +60,12 @@ jobs:
             exit 1
           fi
           
-          # Compile with verbose output and explicit error handling
+          # Compile with explicit error handling
           echo "🔨 Compiling TypeScript..."
-          npx tsc --verbose || {
+          npx tsc 2>&1 || {
             echo "❌ TypeScript compilation failed!"
             echo "=== TypeScript error details ==="
-            npx tsc --noEmit
+            npx tsc --noEmit 2>&1
             exit 1
           }
           
