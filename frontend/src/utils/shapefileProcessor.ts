@@ -165,8 +165,12 @@ export const processShapefileData = async (shapefilePath: string): Promise<Proce
     };
   } catch (error) {
     console.error('❌ Error loading GeoJSON:', error);
-    console.log('⚠️ Using fallback simplified map data');
-    return SIMPLIFIED_AFRICAN_GEOJSON;
+    console.log('⚠️ Using minimal fallback map data (API should provide real data)');
+    // Return minimal fallback only when absolutely necessary
+    return {
+      type: 'FeatureCollection',
+      features: [] // Empty features - let the API provide real data
+    };
   }
 };
 

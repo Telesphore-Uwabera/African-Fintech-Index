@@ -8,7 +8,7 @@ const DataManagementPage: React.FC = () => {
     const stored = localStorage.getItem('fintechUser');
     return stored ? JSON.parse(stored) : null;
   });
-  const [selectedYear, setSelectedYear] = useState(2024);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [countryData, setCountryData] = useState<CountryData[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,6 +22,14 @@ const DataManagementPage: React.FC = () => {
         if (response.ok) {
           const data = await response.json();
           setCountryData(data);
+          
+          // Set selectedYear to the most recent year available in the data
+          if (data.length > 0) {
+            const years = [...new Set(data.map((d: CountryData) => d.year))].sort((a: number, b: number) => b - a);
+            if (years.length > 0) {
+              setSelectedYear(years[0]);
+            }
+          }
         } else {
           console.error('Failed to fetch country data:', response.status, response.statusText);
           // Set empty array to prevent errors
@@ -141,7 +149,7 @@ const DataManagementPage: React.FC = () => {
             updateData={updateData}
             currentUser={currentUser}
           />
-          <FileUpload onDataUpdate={updateData} currentYear={selectedYear} />
+          <FileUpload onDataUpdate={updateData} currentYear={selectedYear ?? 2024} />
         </div>
       </main>
     </div>

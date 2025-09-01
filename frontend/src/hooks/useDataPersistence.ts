@@ -15,9 +15,26 @@ export const useDataPersistence = (initialData: CountryData[]) => {
   const [data, setData] = useState<CountryData[]>(initialData);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load data from localStorage on component mount
+  // Load data from API first, fallback to localStorage only if API fails
   useEffect(() => {
-    const loadStoredData = () => {
+    const loadData = async () => {
+      try {
+        // Try to fetch from API first
+        const apiUrl = import.meta.env.VITE_API_URL || '/api';
+        const response = await fetch(`${apiUrl}/country-data`);
+        
+        if (response.ok) {
+          const apiData = await response.json();
+          console.log('Loading data from API');
+          setData(apiData);
+          setIsLoading(false);
+          return;
+        }
+      } catch (error) {
+        console.log('API fetch failed, checking localStorage fallback');
+      }
+
+      // Fallback to localStorage only if API fails
       try {
         const storedDataString = localStorage.getItem(STORAGE_KEY);
         if (storedDataString) {
@@ -30,7 +47,7 @@ export const useDataPersistence = (initialData: CountryData[]) => {
               Array.isArray(storedData.data) &&
               storedData.data.length > 0) {
             
-            console.log('Loading persisted data from localStorage');
+            console.log('Loading persisted data from localStorage (API fallback)');
             setData(storedData.data);
           } else {
             console.log('Stored data is outdated or invalid, using initial data');
@@ -48,7 +65,7 @@ export const useDataPersistence = (initialData: CountryData[]) => {
       }
     };
 
-    loadStoredData();
+    loadData();
   }, [initialData]);
 
   // Save data to localStorage whenever data changes
