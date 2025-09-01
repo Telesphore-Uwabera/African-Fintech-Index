@@ -22,13 +22,13 @@ This project provides a comprehensive view of fintech development across Africa,
 ## 🚀 **Quick Start**
 
 ### Development
-```bash
+   ```bash
 # Install all dependencies
 npm run install:all
 
 # Start both frontend and backend
-npm run dev
-
+   npm run dev
+   
 # Or start individually
 npm run dev:frontend
 npm run dev:backend
