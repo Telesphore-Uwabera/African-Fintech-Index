@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "scripts": {
     "prestart": "echo 'Starting African Fintech Backend...' && node -v && npm -v",
-    "start": "node dist/index.js",
+    "start": "node index.js",
     "dev": "nodemon --watch src --ext ts --exec ts-node src/index.ts",
     "build": "tsc",
     "lint": "eslint ."
