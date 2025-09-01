@@ -1,8 +1,8 @@
-import express, { Request, Response } from 'express';
 import CountryData, { ICountryData } from '../models/CountryData';
 import { requireRole, requireAnyRole } from '../middleware/role';
-import { authMiddleware } from './auth';
+import express, { Request, Response } from 'express';
 import { sendEmail, sendPhoneNotification } from '../utils/notifications';
+import { authMiddleware } from '../middleware/auth';
 
 // AuthRequest interface for req.user
 interface AuthRequest extends Request {
@@ -141,72 +141,6 @@ router.get('/countries', async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/country-data - Add new country data (admin/editor only)
-router.post('/', authMiddleware, requireAnyRole(['admin', 'editor']), async (req: AuthRequest, res: Response) => {
-  try {
-    const countryData = new CountryData({
-      ...req.body,
-      createdBy: req.user?.email || 'admin',
-      updatedBy: req.user?.email || 'admin'
-    });
-    
-    await countryData.save();
-    res.status(201).json(countryData);
-  } catch (err: any) {
-    console.error('Error creating country data:', err);
-    if (err.code === 11000) {
-      res.status(409).json({ error: 'Data for this country and year already exists' });
-    } else {
-      res.status(400).json({ error: 'Failed to create country data' });
-    }
-  }
-});
-
-// PUT /api/country-data/:id/:year - Update specific country data (admin/editor only)
-router.put('/:id/:year', requireRole('admin'), async (req: AuthRequest, res: Response) => {
-  try {
-    const { id, year } = req.params;
-    const yearNum = parseInt(year);
-    
-    const countryData = await CountryData.findOneAndUpdate(
-      { id, year: yearNum },
-      { 
-        ...req.body,
-        updatedBy: req.user?.email || 'admin'
-      },
-      { new: true, runValidators: true }
-    );
-    
-    if (!countryData) {
-      return res.status(404).json({ error: 'Country data not found' });
-    }
-    
-    res.json(countryData);
-  } catch (err) {
-    console.error('Error updating country data:', err);
-    res.status(400).json({ error: 'Failed to update country data' });
-  }
-});
-
-// DELETE /api/country-data/:id/:year - Delete specific country data (admin and editor)
-router.delete('/:id/:year', authMiddleware, requireAnyRole(['admin', 'editor']), async (req: AuthRequest, res: Response) => {
-  try {
-    const { id, year } = req.params;
-    const yearNum = parseInt(year);
-    
-    const countryData = await CountryData.findOneAndDelete({ id, year: yearNum });
-    
-    if (!countryData) {
-      return res.status(404).json({ error: 'Country data not found' });
-    }
-    
-    res.json({ message: 'Country data deleted successfully', deletedData: countryData });
-  } catch (err) {
-    console.error('Error deleting country data:', err);
-    res.status(500).json({ error: 'Failed to delete country data' });
-  }
-});
-
 // DELETE /api/country-data/delete-by-year/:year - Delete all data for a specific year (admin and editor)
 router.delete('/delete-by-year/:year', authMiddleware, requireAnyRole(['admin', 'editor']), async (req: AuthRequest, res: Response) => {
   try {
@@ -261,13 +195,13 @@ router.delete('/delete-selective', authMiddleware, requireAnyRole(['admin', 'edi
     const { ids } = req.body;
     
     if (!Array.isArray(ids) || ids.length === 0) {
-      return res.status(400).json({ error: 'IDs array is required and must not be empty' });
+      return res.status(400).json({ error: 'IDs array is required' });
     }
     
     const result = await CountryData.deleteMany({ _id: { $in: ids } });
     
     if (result.deletedCount === 0) {
-      return res.status(404).json({ error: 'No records found with the provided IDs' });
+      return res.status(404).json({ error: 'No records found with the specified IDs' });
     }
     
     res.json({ 
@@ -285,162 +219,80 @@ router.delete('/delete-all', authMiddleware, requireAnyRole(['admin', 'editor'])
   try {
     const result = await CountryData.deleteMany({});
     
-    // Send admin notification about data deletion
-    const notificationSubject = 'All Country Data Deleted';
-    const notificationText = `
-All country data has been deleted from the database:
-
-Deletion Details:
-- User: ${req.user?.email || 'Unknown'}
-- User Role: ${req.user?.role || 'Unknown'}
-- Records Deleted: ${result.deletedCount}
-- Deletion Date: ${new Date().toLocaleString()}
-- Operation: Delete All Data
-
-⚠️ This action cannot be undone. All data has been permanently removed.
-
-African Fintech Index Admin Panel
-    `.trim();
-    
-    // Send email notification
-    await sendEmail(ADMIN_CONTACT.email, notificationSubject, notificationText);
-    
-    // Send phone notification
-    const phoneMessage = `All country data deleted: ${result.deletedCount} records by ${req.user?.email} (${req.user?.role}).`;
-    await sendPhoneNotification(ADMIN_CONTACT.phone, phoneMessage);
-    
-    console.log(`✅ Admin notifications sent for data deletion: ${result.deletedCount} records by ${req.user?.email} (${req.user?.role})`);
-    
     res.json({ 
-      message: `Deleted all ${result.deletedCount} records`,
-      deletedCount: result.deletedCount,
-      deletedBy: req.user?.email,
-      userRole: req.user?.role
+      message: `Deleted all country data (${result.deletedCount} records)`,
+      deletedCount: result.deletedCount
     });
   } catch (err) {
-    console.error('Error deleting all data:', err);
-    res.status(500).json({ error: 'Failed to delete all data' });
+    console.error('Error deleting all country data:', err);
+    res.status(500).json({ error: 'Failed to delete all country data' });
   }
 });
 
-// DELETE /api/country-data - Delete all country data (admin and editor) - Alternative endpoint
-router.delete('/', authMiddleware, requireAnyRole(['admin', 'editor']), async (req: AuthRequest, res: Response) => {
-  try {
-    console.log('🔍 DELETE /api/country-data called by:', req.user?.email, 'Role:', req.user?.role);
-    
-    // Count records before deletion
-    const beforeCount = await CountryData.countDocuments({});
-    console.log('🔍 Records before deletion:', beforeCount);
-    
-    const result = await CountryData.deleteMany({});
-    console.log('🔍 Delete result:', result);
-    
-    // Count records after deletion
-    const afterCount = await CountryData.countDocuments({});
-    console.log('🔍 Records after deletion:', afterCount);
-    
-    console.log('✅ Delete operation completed successfully');
-    
-    res.json({ 
-      message: `Deleted all ${result.deletedCount} records`,
-      deletedCount: result.deletedCount,
-      beforeCount,
-      afterCount
-    });
-  } catch (err) {
-    console.error('❌ Error deleting all data:', err);
-    res.status(500).json({ error: 'Failed to delete all data' });
-  }
-});
-
-// POST /api/country-data/bulk - Add multiple country data records (admin or editor)
+// POST /api/country-data/bulk - Add multiple country data records (admin and editor)
 router.post('/bulk', authMiddleware, requireAnyRole(['admin', 'editor']), async (req: AuthRequest, res: Response) => {
   try {
-    console.log('🔍 Bulk upload request received:', {
-      user: req.user?.email,
-      bodyKeys: Object.keys(req.body),
-      dataLength: req.body.data?.length || 0
-    });
-
     const { data } = req.body;
     
     if (!Array.isArray(data) || data.length === 0) {
-      console.log('❌ Validation failed: data is not an array or is empty');
-      return res.status(400).json({ error: 'Data array is required and must not be empty' });
-    }
-
-    console.log('🔍 Sample data item:', data[0]);
-    console.log('🔍 Total records to insert:', data.length);
-
-    // Check for existing data that might cause conflicts
-    const existingData = await CountryData.find({
-      $or: data.map(item => ({ id: item.id, year: item.year }))
-    }).lean();
-
-    if (existingData.length > 0) {
-      console.log('⚠️ Found existing data that would conflict:', existingData.map(item => ({ id: item.id, year: item.year })));
-      return res.status(400).json({ 
-        error: 'Duplicate data detected', 
-        details: `Found ${existingData.length} existing records that would conflict with the upload. Each country can only have one record per year.`,
-        conflicts: existingData.map(item => ({ id: item.id, year: item.year }))
-      });
+      return res.status(400).json({ error: 'Data array is required' });
     }
     
-    const countryDataArray = data.map(item => ({
-      ...item,
-      createdBy: req.user?.email || 'admin',
-      updatedBy: req.user?.email || 'admin'
-    }));
-
-    console.log('🔍 Attempting to insert data...');
-    const result = await CountryData.insertMany(countryDataArray, { 
-      ordered: false
-    });
-
-    console.log('✅ Successfully inserted:', result.length, 'records');
-    
-    // Send admin notification about data upload
-    const notificationSubject = 'Country Data Upload Completed';
-    const notificationText = `
-Country data upload has been completed:
-
-Upload Details:
-- User: ${req.user?.email || 'Unknown'}
-- Records Added: ${result.length}
-- Upload Date: ${new Date().toLocaleString()}
-- Years Covered: ${[...new Set(data.map(item => item.year))].join(', ')}
-
-Please review and verify this uploaded data.
-
-African Fintech Index Admin Panel
-    `.trim();
-    
-    // Send email notification
-    await sendEmail(ADMIN_CONTACT.email, notificationSubject, notificationText);
-    
-    // Send phone notification
-    const phoneMessage = `Country data upload: ${result.length} records added by ${req.user?.email || 'Unknown'}. Please verify.`;
-    await sendPhoneNotification(ADMIN_CONTACT.phone, phoneMessage);
-    
-    console.log(`✅ Admin notifications sent for country data upload: ${result.length} records`);
+    const countryData = await CountryData.insertMany(data);
     
     res.status(201).json({
-      message: `Successfully added ${result.length} records`,
-      insertedCount: result.length
+      message: `Successfully added ${countryData.length} country data records`,
+      count: countryData.length,
+      data: countryData
     });
   } catch (err) {
-    console.error('❌ Error creating bulk country data:', err);
+    console.error('Error adding bulk country data:', err);
+    res.status(400).json({ error: 'Failed to add bulk country data' });
+  }
+});
+
+// PUT /api/country-data/:id/:year - Update specific country data (admin/editor only)
+router.put('/:id/:year', requireRole('admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { id, year } = req.params;
+    const yearNum = parseInt(year);
     
-    // Check if it's a duplicate key error
-    if (err && typeof err === 'object' && 'code' in err && err.code === 11000) {
-      return res.status(400).json({ 
-        error: 'Duplicate data detected',
-        details: 'Some countries already have data for the specified year(s). Each country can only have one record per year.'
-      });
+    const countryData = await CountryData.findOneAndUpdate(
+      { id, year: yearNum },
+      { 
+        ...req.body,
+        updatedBy: req.user?.email || 'admin'
+      },
+      { new: true, runValidators: true }
+    );
+    
+    if (!countryData) {
+      return res.status(404).json({ error: 'Country data not found' });
     }
     
-    const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
-    res.status(400).json({ error: 'Failed to create bulk country data', details: errorMessage });
+    res.json(countryData);
+  } catch (err) {
+    console.error('Error updating country data:', err);
+    res.status(400).json({ error: 'Failed to update country data' });
+  }
+});
+
+// DELETE /api/country-data/:id/:year - Delete specific country data (admin and editor)
+router.delete('/:id/:year', authMiddleware, requireAnyRole(['admin', 'editor']), async (req: AuthRequest, res: Response) => {
+  try {
+    const { id, year } = req.params;
+    const yearNum = parseInt(year);
+    
+    const countryData = await CountryData.findOneAndDelete({ id, year: yearNum });
+    
+    if (!countryData) {
+      return res.status(404).json({ error: 'Country data not found' });
+    }
+    
+    res.json({ message: 'Country data deleted successfully', deletedData: countryData });
+  } catch (err) {
+    console.error('Error deleting country data:', err);
+    res.status(500).json({ error: 'Failed to delete country data' });
   }
 });
 

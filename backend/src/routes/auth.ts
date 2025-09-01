@@ -5,6 +5,7 @@ import { User, IUser } from '../models/User';
 import { sendEmail, sendPhoneNotification } from '../utils/notifications';
 import { ADMIN_CONTACT } from '../config/adminContact';
 import { checkEmailDeliverability } from '../utils/emailValidation';
+import { authMiddleware } from '../middleware/auth';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'changeme';
@@ -172,31 +173,7 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// Middleware to verify JWT
-export function authMiddleware(req: any, res: any, next: any) {
-  console.log('🔍 Auth middleware called for:', req.method, req.path);
-  console.log('🔍 Authorization header:', req.headers.authorization ? 'Present' : 'Missing');
-  
-  const auth = req.headers.authorization;
-  if (!auth || !auth.startsWith('Bearer ')) {
-    console.log('❌ No valid authorization header');
-    return res.status(401).json({ message: 'No token' });
-  }
-  
-  const token = auth.split(' ')[1];
-  console.log('🔍 Token received:', token.substring(0, 20) + '...');
-  console.log('🔍 JWT_SECRET being used:', JWT_SECRET.substring(0, 10) + '...');
-  
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    console.log('✅ Token verified successfully:', decoded);
-    req.user = decoded;
-    next();
-  } catch (error) {
-    console.log('❌ Token verification failed:', error instanceof Error ? error.message : 'Unknown error');
-    res.status(401).json({ message: 'Invalid token' });
-  }
-}
+
 
 // Get current user
 router.get('/me', authMiddleware, async (req: any, res) => {

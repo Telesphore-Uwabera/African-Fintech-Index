@@ -1,11 +1,11 @@
-import express from 'express';
 import Startup from '../models/Startup';
 import { requireRole, requireAnyRole } from '../middleware/role';
 import { sendEmail, sendPhoneNotification } from '../utils/notifications';
-import { authMiddleware } from '../routes/auth';
-import jwt from 'jsonwebtoken';
+import { authMiddleware } from '../middleware/auth';
+import express from 'express';
 import { User } from '../models/User';
 import { ADMIN_CONTACT } from '../config/adminContact';
+import jwt from 'jsonwebtoken';
 
 const router = express.Router();
 
@@ -98,6 +98,52 @@ router.get('/counts', async (req, res) => {
   } catch (err) {
     console.error('Error fetching startup counts:', err);
     res.status(500).json({ error: 'Failed to fetch startup counts' });
+  }
+});
+
+// GET /api/startups/pending - list pending startups (admin only)
+router.get('/pending', authMiddleware, requireRole('admin'), async (req: any, res) => {
+  try {
+    const startups = await Startup.find({ verificationStatus: 'pending' }).sort({ addedAt: -1 });
+    res.json(startups);
+  } catch (err) {
+    console.error('Error fetching pending startups:', err);
+    res.status(500).json({ error: 'Failed to fetch pending startups' });
+  }
+});
+
+// GET /api/startups/verified - list verified startups (public)
+router.get('/verified', async (req, res) => {
+  try {
+    const startups = await Startup.find({ verificationStatus: 'approved' }).sort({ addedAt: -1 });
+    res.json(startups);
+  } catch (err) {
+    console.error('Error fetching verified startups:', err);
+    res.status(500).json({ error: 'Failed to fetch verified startups' });
+  }
+});
+
+// GET /api/startups/debug - debug endpoint for development (admin only)
+router.get('/debug', authMiddleware, requireRole('admin'), async (req: any, res) => {
+  try {
+    const startups = await Startup.find({}).sort({ addedAt: -1 });
+    
+    // Group by verification status
+    const grouped = startups.reduce((acc, startup) => {
+      const status = startup.verificationStatus || 'unknown';
+      if (!acc[status]) acc[status] = [];
+      acc[status].push(startup);
+      return acc;
+    }, {} as any);
+    
+    res.json({
+      total: startups.length,
+      grouped,
+      sample: startups.slice(0, 5)
+    });
+  } catch (err) {
+    console.error('Error in debug endpoint:', err);
+    res.status(500).json({ error: 'Debug endpoint error' });
   }
 });
 
@@ -230,134 +276,24 @@ router.post('/bulk', async (req, res) => {
   }
 });
 
-// PUT /api/startups/:id - update an existing startup
-router.put('/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const updateData = req.body;
-    
-    const startup = await Startup.findByIdAndUpdate(
-      id, 
-      updateData, 
-      { new: true, runValidators: true }
-    );
-    
-    if (!startup) {
-      return res.status(404).json({ error: 'Startup not found' });
-    }
-    
-    res.json(startup);
-  } catch (err) {
-    console.error('Error updating startup:', err);
-    res.status(400).json({ error: 'Failed to update startup' });
-  }
-});
-
-// GET /api/startups/debug - debug endpoint to see current data structure
-router.get('/debug', async (req, res) => {
-  try {
-    const startups = await Startup.find().limit(5);
-    
-    console.log('🔍 Debug: Current startup data in database:', {
-      totalStartups: await Startup.countDocuments(),
-      sampleStartups: startups.map(s => ({
-        id: s._id,
-        name: s.name,
-        sector: s.sector,
-        sectorsCount: s.sector ? s.sector.split(',').length : 0,
-        hasMultipleSectors: s.sector && s.sector.includes(','),
-        country: s.country,
-        foundedYear: s.foundedYear
-      }))
-    });
-    
-    res.json({
-      totalStartups: await Startup.countDocuments(),
-      sampleStartups: startups.map(s => ({
-        id: s._id,
-        name: s.name,
-        sector: s.sector,
-        sectorsCount: s.sector ? s.sector.split(',').length : 0,
-        hasMultipleSectors: s.sector && s.sector.includes(','),
-        country: s.country,
-        foundedYear: s.foundedYear
-      }))
-    });
-  } catch (err) {
-    console.error('Error in debug endpoint:', err);
-    res.status(500).json({ error: 'Failed to get debug info' });
-  }
-});
-
-// GET /api/startups/pending - Get startups pending verification (admin only)
-router.get('/pending', authMiddleware, requireRole('admin'), async (req: any, res) => {
-  try {
-    const pendingStartups = await Startup.find({ 
-      verificationStatus: 'pending' 
-    }).sort({ addedAt: -1 });
-    
-    res.json({
-      count: pendingStartups.length,
-      startups: pendingStartups
-    });
-  } catch (err) {
-    console.error('Error fetching pending startups:', err);
-    res.status(500).json({ error: 'Failed to fetch pending startups' });
-  }
-});
-
-// GET /api/startups/verified - Get only verified startups (public)
-router.get('/verified', async (req, res) => {
-  try {
-    const { search, country, sector } = req.query;
-    
-    let filter: any = { verificationStatus: 'approved' };
-    
-    // Search by name or description
-    if (search) {
-      filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } }
-      ];
-    }
-    
-    // Filter by country
-    if (country && country !== 'All Countries') {
-      filter.country = { $regex: country, $options: 'i' };
-    }
-    
-    // Filter by sector (works with multiple sectors)
-    if (sector && sector !== 'All Sectors') {
-      filter.sector = { $regex: sector, $options: 'i' };
-    }
-    
-    const startups = await Startup.find(filter).sort({ addedAt: -1 });
-    
-    res.json(startups);
-  } catch (err) {
-    console.error('Error fetching verified startups:', err);
-    res.status(500).json({ error: 'Failed to fetch verified startups' });
-  }
-});
-
 // PATCH /api/startups/:id/verify - Verify a startup (admin only)
 router.patch('/:id/verify', authMiddleware, requireRole('admin'), async (req: any, res) => {
   try {
     const { id } = req.params;
     const { verificationStatus, adminNotes } = req.body;
     
-    if (!['approved', 'rejected'].includes(verificationStatus)) {
-      return res.status(400).json({ error: 'Invalid verification status. Must be "approved" or "rejected".' });
+    // Validate verification status
+    if (!['pending', 'approved', 'rejected'].includes(verificationStatus)) {
+      return res.status(400).json({ error: 'Invalid verification status' });
     }
     
     const startup = await Startup.findByIdAndUpdate(
       id,
-      {
+      { 
         verificationStatus,
-        isVerified: verificationStatus === 'approved',
-        verifiedBy: req.user?.email || 'admin',
-        verifiedAt: new Date(),
-        adminNotes: adminNotes || ''
+        adminNotes: adminNotes || '',
+        verifiedBy: req.user?.email,
+        verifiedAt: new Date()
       },
       { new: true, runValidators: true }
     );
@@ -366,41 +302,42 @@ router.patch('/:id/verify', authMiddleware, requireRole('admin'), async (req: an
       return res.status(404).json({ error: 'Startup not found' });
     }
     
-    // Send notification about verification result
-    const notificationSubject = `Startup Verification ${verificationStatus === 'approved' ? 'Approved' : 'Rejected'}`;
-    const notificationText = `
+    // Send admin notification about verification
+    try {
+      const notificationSubject = `Startup Verification ${verificationStatus === 'approved' ? 'Approved' : 'Rejected'}`;
+      const notificationText = `
 Startup verification has been completed:
 
 Startup Details:
 - Name: ${startup.name}
 - Country: ${startup.country}
 - Sector: ${startup.sector}
-- Status: ${verificationStatus.toUpperCase()}
-- Verified By: ${req.user?.email || 'admin'}
+- Verification Status: ${verificationStatus}
+- Verified By: ${req.user?.email}
 - Verification Date: ${new Date().toLocaleString()}
 - Admin Notes: ${adminNotes || 'None'}
 
 ${verificationStatus === 'approved' ? 'This startup is now publicly visible.' : 'This startup has been rejected and is not publicly visible.'}
 
 African Fintech Index Admin Panel
-    `.trim();
+      `.trim();
+      
+      // Send email notification
+      await sendEmail(ADMIN_CONTACT.email, notificationSubject, notificationText);
+      
+      // Send phone notification
+      const phoneMessage = `Startup ${startup.name} ${verificationStatus}. ${verificationStatus === 'approved' ? 'Now public.' : 'Rejected.'}`;
+      await sendPhoneNotification(ADMIN_CONTACT.phone, phoneMessage);
+      
+      console.log(`✅ Admin notifications sent for startup verification: ${startup.name} - ${verificationStatus}`);
+    } catch (notificationErr) {
+      console.log('Failed to send admin notifications:', notificationErr);
+    }
     
-    // Send email notification
-    await sendEmail(ADMIN_CONTACT.email, notificationSubject, notificationText);
-    
-    // Send phone notification
-    const phoneMessage = `Startup ${startup.name} ${verificationStatus}. ${verificationStatus === 'approved' ? 'Now public.' : 'Rejected.'}`;
-    await sendPhoneNotification(ADMIN_CONTACT.phone, phoneMessage);
-    
-    console.log(`✅ Admin notifications sent for startup verification: ${startup.name} - ${verificationStatus}`);
-    
-    res.json({
-      message: `Startup ${verificationStatus} successfully`,
-      startup
-    });
+    res.json(startup);
   } catch (err) {
     console.error('Error verifying startup:', err);
-    res.status(500).json({ error: 'Failed to verify startup' });
+    res.status(400).json({ error: 'Failed to verify startup' });
   }
 });
 

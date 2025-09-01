@@ -4,7 +4,7 @@ dotenv.config();
 
 import express, { Request, Response } from 'express';
 import mongoose from 'mongoose';
-import cors,{ CorsOptions } from 'cors';
+import cors, { CorsOptions } from 'cors';
 import authRoutes from './routes/auth';
 import usersRoutes from './routes/users';
 import startupsRoutes from './routes/startups';
@@ -71,8 +71,8 @@ const corsOptions: CorsOptions = {
 };
 
 app.use(cors(corsOptions));
-// Explicitly answer preflight across the board
-app.options('*', cors(corsOptions));
+// Remove the problematic wildcard options route
+// app.options('*', cors(corsOptions));
 
 
 app.use(express.json({ limit: '20mb' }));

@@ -3,10 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "prestart": "echo 'Starting African Fintech Backend...' && node -v && npm -v && ls -la && echo 'Checking dist folder:' && ls -la dist/",
+    "prestart": "echo 'Starting African Fintech Backend...' && node -v && npm -v",
     "start": "node dist/index.js",
     "dev": "nodemon --watch src --ext ts --exec ts-node src/index.ts",
-    "build": "tsc && echo 'Build completed' && ls -la dist/",
+    "build": "tsc",
     "lint": "eslint ."
   },
   "dependencies": {
