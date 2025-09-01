@@ -176,14 +176,21 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="text-xs text-white whitespace-nowrap font-medium">Year:</span>
                 <div className="relative">
                   <select
-                    value={selectedYear}
+                    value={selectedYear || ''}
                     onChange={(e) => onYearChange(Number(e.target.value))}
-                    className="appearance-none bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg px-2 py-1 pr-6 text-xs focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-white min-w-0"
+                    disabled={availableYears.length === 0}
+                    className={`appearance-none bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg px-2 py-1 pr-6 text-xs focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-white min-w-0 ${
+                      availableYears.length === 0 ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
                     style={{ color: 'white' }}
                   >
-                    {availableYears.map(year => (
-                      <option key={year} value={year} className="text-black bg-white">{year}</option>
-                    ))}
+                    {availableYears.length === 0 ? (
+                      <option value="" disabled>Loading...</option>
+                    ) : (
+                      availableYears.map(year => (
+                        <option key={year} value={year} className="text-black bg-white">{year}</option>
+                      ))
+                    )}
                   </select>
                   <ChevronDown className="absolute right-1 top-1/2 transform -translate-y-1/2 w-3 h-3 text-white pointer-events-none" />
                 </div>
