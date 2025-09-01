@@ -26,35 +26,84 @@ jobs:
 
       - name: Build backend
         run: |
+          echo "🚀 Starting backend build process..."
+          
           # Install dependencies at root level (workspace configuration)
+          echo "📦 Installing root dependencies..."
           npm install
           
+          # Navigate to backend directory
           cd backend
+          echo "📁 Working in backend directory: $(pwd)"
+          
+          # Clean previous builds
+          echo "🧹 Cleaning previous builds..."
           rm -rf dist node_modules/.cache
           
-          # Use npx tsc directly to avoid workspace issues
-          npx tsc
+          # Install backend-specific dependencies if needed
+          echo "📦 Installing backend dependencies..."
+          npm install
+          
+          # List backend directory contents
+          echo "📋 Backend directory contents:"
+          ls -la
+          
+          # Check if tsconfig.json exists
+          if [ ! -f "tsconfig.json" ]; then
+            echo "❌ tsconfig.json not found in backend directory!"
+            exit 1
+          fi
+          
+          # Check if src/index.ts exists
+          if [ ! -f "src/index.ts" ]; then
+            echo "❌ src/index.ts not found in backend directory!"
+            exit 1
+          fi
+          
+          # Compile with verbose output and explicit error handling
+          echo "🔨 Compiling TypeScript..."
+          npx tsc --verbose || {
+            echo "❌ TypeScript compilation failed!"
+            echo "=== TypeScript error details ==="
+            npx tsc --noEmit
+            exit 1
+          }
           
           # Verify the build output
+          echo "✅ TypeScript compilation completed"
           echo "=== Build verification ==="
-          ls -la dist/
-          echo "=== Checking if dist/index.js exists ==="
-          if [ -f "dist/index.js" ]; then
-            echo "✅ dist/index.js exists"
-            echo "=== File size: $(wc -c < dist/index.js) bytes ==="
-            echo "=== First 5 lines of dist/index.js ==="
-            head -5 dist/index.js
-          else
-            echo "❌ dist/index.js not found!"
-            echo "=== Contents of dist folder ==="
-            ls -la dist/
-            echo "=== Backend directory contents ==="
+          
+          # Check if dist directory was created
+          if [ ! -d "dist" ]; then
+            echo "❌ dist directory was not created!"
+            echo "=== Current directory contents ==="
             ls -la
             exit 1
           fi
+          
+          # Check dist contents
+          echo "📁 dist directory contents:"
+          ls -la dist/
+          
+          # Check if dist/index.js exists
+          if [ ! -f "dist/index.js" ]; then
+            echo "❌ dist/index.js not found!"
+            echo "=== dist folder contents ==="
+            ls -la dist/
+            exit 1
+          fi
+          
+          echo "✅ dist/index.js exists"
+          echo "=== File size: $(wc -c < dist/index.js) bytes ==="
+          echo "=== First 5 lines of dist/index.js ==="
+          head -5 dist/index.js
+          
+          echo "🎉 Backend build completed successfully!"
 
       - name: Prepare deployment package
         run: |
+          echo "📦 Preparing deployment package..."
+          
           # Create a deployment directory with backend contents
           mkdir deployment
           
@@ -82,6 +131,8 @@ jobs:
           ls -la deployment/
           echo "=== Package.json in deployment ==="
           cat deployment/package.json
+          
+          echo "🎉 Deployment package prepared successfully!"
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
