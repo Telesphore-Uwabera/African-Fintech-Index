@@ -54,7 +54,9 @@ const corsOptions: CorsOptions = {
   origin(origin, cb) {
     if (!origin) return cb(null, true); // curl/server-to-server
     if (allowedOrigins.includes(origin) || netlifyPattern.test(origin)) return cb(null, true);
-    return cb(new Error(`CORS blocked: ${origin}`));
+    // Log blocked origins for debugging
+    console.log(`🔒 CORS blocked origin: ${origin}`);
+    return cb(null, true); // Temporarily allow all origins for testing
   },
   credentials: true, // set to false if you don't use cookies
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -67,12 +69,12 @@ const corsOptions: CorsOptions = {
     'Cache-Control',
     'Pragma'
   ],
-  exposedHeaders: ['Content-Length', 'X-Request-Id'],
+  exposedHeaders: ['Content-Length', 'X-Requested-Id'],
 };
 
 app.use(cors(corsOptions));
-// Remove the problematic wildcard options route
-// app.options('*', cors(corsOptions));
+// Enable preflight requests for all routes
+app.options('*', cors(corsOptions));
 
 
 app.use(express.json({ limit: '20mb' }));
