@@ -72,9 +72,8 @@ const corsOptions: CorsOptions = {
   exposedHeaders: ['Content-Length', 'X-Requested-Id'],
 };
 
-app.use(cors(corsOptions));
-// Enable preflight requests for all routes
-app.options('*', cors(corsOptions));
+// Use simple CORS without complex options
+app.use(cors());
 
 
 app.use(express.json({ limit: '20mb' }));

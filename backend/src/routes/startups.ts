@@ -1,9 +1,9 @@
+import express from 'express';
 import Startup from '../models/Startup';
+import { User } from '../models/User';
+import { authMiddleware } from '../middleware/auth';
 import { requireRole, requireAnyRole } from '../middleware/role';
 import { sendEmail, sendPhoneNotification } from '../utils/notifications';
-import { authMiddleware } from '../middleware/auth';
-import express from 'express';
-import { User } from '../models/User';
 import { ADMIN_CONTACT } from '../config/adminContact';
 import jwt from 'jsonwebtoken';
 
