@@ -107,36 +107,27 @@ jobs:
           # Create a deployment directory with backend contents
           mkdir deployment
           
+          # Copy the entire backend directory to preserve structure
+          echo "📁 Copying backend directory..."
+          cp -r backend/* deployment/
+          
           # Verify dist folder exists and has content
-          echo "=== Checking backend/dist contents ==="
-          ls -la backend/dist/
+          echo "=== Checking deployment/dist contents ==="
+          ls -la deployment/dist/
           
-          # Copy dist folder with structure (with error handling)
-          if [ -d "backend/dist" ] && [ "$(ls -A backend/dist)" ]; then
-            echo "✅ dist folder exists and has content"
-            cp -r backend/dist deployment/
-          else
-            echo "❌ dist folder is missing or empty!"
-            echo "=== Backend directory contents ==="
-            ls -la backend/
-            exit 1
-          fi
-          
-          cp backend/package.json deployment/
-          # Copy root package-lock.json for workspace dependencies
-          cp package-lock.json deployment/
+          # Verify package.json exists
+          echo "=== Checking deployment/package.json ==="
+          cat deployment/package.json
           
           # Install production dependencies in deployment folder
           echo "📦 Installing production dependencies..."
           cd deployment
-          npm ci --only=production --no-audit --no-fund
+          npm install --only=production --no-audit --no-fund
           cd ..
           
           # Ensure all dependencies are included
           echo "=== Deployment package contents ==="
           ls -la deployment/
-          echo "=== Package.json in deployment ==="
-          cat deployment/package.json
           echo "=== Node modules in deployment ==="
           ls -la deployment/node_modules/ | head -10
           
