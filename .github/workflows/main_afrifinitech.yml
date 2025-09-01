@@ -126,11 +126,19 @@ jobs:
           # Copy root package-lock.json for workspace dependencies
           cp package-lock.json deployment/
           
+          # Install production dependencies in deployment folder
+          echo "📦 Installing production dependencies..."
+          cd deployment
+          npm ci --only=production --no-audit --no-fund
+          cd ..
+          
           # Ensure all dependencies are included
           echo "=== Deployment package contents ==="
           ls -la deployment/
           echo "=== Package.json in deployment ==="
           cat deployment/package.json
+          echo "=== Node modules in deployment ==="
+          ls -la deployment/node_modules/ | head -10
           
           echo "🎉 Deployment package prepared successfully!"
 
