@@ -107,7 +107,13 @@ const UserManagementPage: React.FC = () => {
       try {
         await fetch(`${apiUrl}/users/${userId}/verify`, {
           method: 'PATCH',
-          headers: { Authorization: `Bearer ${currentUser.token}` },
+          headers: { 
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${currentUser.token}` 
+          },
+          body: JSON.stringify({ 
+            isVerified: true 
+          })
         });
         setUnverifiedUsers(users => users.filter(u => u._id !== userId));
         setNotification({ type: 'success', message: 'User verified and notified by email.' });

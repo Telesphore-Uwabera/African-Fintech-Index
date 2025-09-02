@@ -291,6 +291,7 @@ router.patch('/:id/verify', authMiddleware, requireRole('admin'), async (req: an
       id,
       { 
         verificationStatus,
+        isVerified: verificationStatus === 'approved',
         adminNotes: adminNotes || '',
         verifiedBy: req.user?.email,
         verifiedAt: new Date()

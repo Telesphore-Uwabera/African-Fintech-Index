@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { X, Mail, Lock, User, Shield, CheckCircle, AlertCircle, Building, MapPin, Phone, ChevronDown } from 'lucide-react';
 
 interface AuthModalProps {
@@ -9,6 +10,7 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuccess, currentUser }) => {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'register' | 'admin-create'>('login');
   const [formData, setFormData] = useState({
     email: '',
@@ -156,6 +158,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
         onClose();
         resetForm();
         setLoading(false);
+        // Navigate to home page after successful login
+        navigate('/');
         return;
       }
       // ... existing code for admin-create ...

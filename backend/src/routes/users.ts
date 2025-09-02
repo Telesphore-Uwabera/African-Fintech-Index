@@ -62,7 +62,7 @@ router.patch('/:id/verify', authMiddleware, requireRole('admin'), async (req: Au
       id,
       { 
         isVerified: isVerified !== undefined ? isVerified : true,
-        role: role || 'user',
+        role: role || 'viewer',
         verifiedBy: req.user?.email,
         verifiedAt: new Date()
       },

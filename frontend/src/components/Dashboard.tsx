@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Footer } from './Footer';
 import { StatsCards } from './StatsCards';
 import { AfricaMap } from './AfricaMap';
@@ -19,6 +20,7 @@ interface DashboardProps {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ selectedYear, onYearChange, availableYears }) => {
+  const navigate = useNavigate();
   const apiUrl = import.meta.env.VITE_API_URL || '/api';
   const [hoveredCountry, setHoveredCountry] = useState<CountryData | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -175,7 +177,13 @@ const Dashboard: React.FC<DashboardProps> = ({ selectedYear, onYearChange, avail
       try {
         await fetch(`${apiUrl}/users/${userId}/verify`, {
           method: 'PATCH',
-          headers: { Authorization: `Bearer ${currentUser.token}` },
+          headers: { 
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${currentUser.token}` 
+          },
+          body: JSON.stringify({ 
+            isVerified: true 
+          })
         });
         setUnverifiedUsers(users => users.filter(u => u._id !== userId));
         setNotification({ type: 'success', message: 'User verified and notified by email.' });
@@ -302,6 +310,8 @@ const Dashboard: React.FC<DashboardProps> = ({ selectedYear, onYearChange, avail
   const handleLogout = () => {
     setCurrentUser(null);
     localStorage.removeItem('fintechUser');
+    // Navigate to home page after logout
+    navigate('/');
   };
 
   if (countryData.length === 0) { // Changed from isLoading to countryData.length
