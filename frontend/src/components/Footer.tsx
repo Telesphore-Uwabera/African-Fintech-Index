@@ -13,7 +13,7 @@ export const Footer: React.FC = () => {
       
       {/* Partnership Banner */}
       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-red-600">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-6 sm:py-8">
           <div className="text-center">
             <div className="flex items-center justify-center space-x-2 mb-4 sm:mb-6">
               <Users className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -81,7 +81,7 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* Main Footer Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-12 sm:py-16 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           {/* Project Info */}
           <div className="lg:col-span-1">
@@ -116,7 +116,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Platform Links */}
-          <div className="ml-4 sm:ml-0">
+          <div>
             <h4 className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">Platform</h4>
             <ul className="space-y-2 sm:space-y-3">
               <li>
@@ -153,7 +153,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Research & Resources */}
-          <div className="ml-4 sm:ml-0">
+          <div>
             <h4 className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">Research</h4>
             <ul className="space-y-2 sm:space-y-3">
               <li>
@@ -190,7 +190,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Contact & University */}
-          <div className="ml-4 sm:ml-0">
+          <div>
             <h4 className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">Contact</h4>
             <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
               <div className="flex items-start space-x-3">
@@ -233,7 +233,7 @@ export const Footer: React.FC = () => {
 
       {/* Bottom Copyright Bar */}
       <div className="border-t border-gray-700 bg-gray-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-3 sm:py-4">
           <div className="flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0">
             <div className="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm text-gray-400">
               <p>&copy; 2024 University Partnership. All rights reserved.</p>
