@@ -116,13 +116,37 @@ jobs:
           echo "📦 Installing frontend dependencies..."
           npm install
           
-          # Fix Rollup dependency issue by reinstalling
+          # Fix Rollup dependency issue with multiple approaches
           echo "🔧 Fixing Rollup dependency issue..."
-          npm install @rollup/rollup-linux-x64-gnu --save-optional
           
-          # Build the frontend
+          # Method 1: Install the specific Rollup binary
+          npm install @rollup/rollup-linux-x64-gnu --save-optional --force
+          
+          # Method 2: Reinstall rollup completely
+          npm uninstall rollup
+          npm install rollup --save-dev
+          
+          # Method 3: Install all optional dependencies
+          npm install --include=optional
+          
+          # Method 4: Clear npm cache and reinstall
+          npm cache clean --force
+          npm install
+          
+          # Build the frontend with fallback
           echo "🔨 Building frontend with Vite..."
-          npm run build
+          if ! npm run build; then
+            echo "⚠️ First build attempt failed, trying alternative approach..."
+            
+            # Alternative: Use npx vite directly
+            echo "🔄 Trying direct Vite build..."
+            npx vite build
+            
+            if [ $? -ne 0 ]; then
+              echo "⚠️ Direct Vite build failed, trying with --force flag..."
+              npx vite build --force
+            fi
+          fi
           
           # Verify the build output
           echo "✅ Frontend build completed"
