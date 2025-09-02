@@ -100,6 +100,44 @@ jobs:
           
           echo "🎉 Backend build completed successfully!"
 
+      - name: Build frontend
+        run: |
+          echo "🚀 Starting frontend build process..."
+          
+          # Navigate to frontend directory
+          cd frontend
+          echo "📁 Working in frontend directory: $(pwd)"
+          
+          # Clean previous builds and dependencies
+          echo "🧹 Cleaning previous builds and dependencies..."
+          rm -rf dist node_modules package-lock.json
+          
+          # Install dependencies with clean slate
+          echo "📦 Installing frontend dependencies..."
+          npm install
+          
+          # Fix Rollup dependency issue by reinstalling
+          echo "🔧 Fixing Rollup dependency issue..."
+          npm install @rollup/rollup-linux-x64-gnu --save-optional
+          
+          # Build the frontend
+          echo "🔨 Building frontend with Vite..."
+          npm run build
+          
+          # Verify the build output
+          echo "✅ Frontend build completed"
+          echo "=== Build verification ==="
+          
+          if [ ! -d "dist" ]; then
+            echo "❌ Frontend dist directory was not created!"
+            exit 1
+          fi
+          
+          echo "📁 Frontend dist directory contents:"
+          ls -la dist/
+          
+          echo "🎉 Frontend build completed successfully!"
+
       - name: Prepare deployment package
         run: |
           echo "📦 Preparing deployment package..."
@@ -111,9 +149,18 @@ jobs:
           echo "📁 Copying backend directory..."
           cp -r backend/* deployment/
           
-          # Verify dist folder exists and has content
+          # Copy frontend build to deployment
+          echo "📁 Copying frontend build..."
+          mkdir -p deployment/public
+          cp -r frontend/dist/* deployment/public/
+          
+          # Verify backend dist folder exists and has content
           echo "=== Checking deployment/dist contents ==="
           ls -la deployment/dist/
+          
+          # Verify frontend build exists
+          echo "=== Checking deployment/public contents ==="
+          ls -la deployment/public/
           
           # Verify package.json exists
           echo "=== Checking deployment/package.json ==="
