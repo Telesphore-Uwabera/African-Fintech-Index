@@ -236,7 +236,16 @@ export const Footer: React.FC = () => {
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-3 sm:py-4">
           <div className="flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0">
             <div className="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm text-gray-400">
-              <p className="text-xs sm:text-sm">Funded by AFRETEC NETWORK</p>
+              <p className="text-xs sm:text-sm">
+                <a
+                  href="https://engineering.cmu.edu/afretec/index.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-300 hover:text-blue-200 underline-offset-4 hover:underline transition-colors"
+                >
+                  Funded by AFRETEC NETWORK
+                </a>
+              </p>
             </div>
             
             <div className="flex flex-wrap items-center justify-center space-x-3 sm:space-x-4 lg:space-x-6 text-xs sm:text-sm text-gray-400">
