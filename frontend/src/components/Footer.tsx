@@ -247,18 +247,21 @@ export const Footer: React.FC = () => {
               <a href="#sitemap" className="hover:text-white transition-colors whitespace-nowrap">Sitemap</a>
             </div>
           </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-3 sm:py-4">
-          <div className="flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0">
-            <div className="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm text-gray-400">
-            <p className="text-xs">
-                © <span id="current-year">2025</span> 
-                Developed By <a href="https://uwaberatelesphore.netlify.app/">Telesphore Uwabera</a>
+          {/* Developer Credit */}
+          <div className="mt-3 text-center">
+            <p className="text-[11px] sm:text-xs text-gray-400 mb-0">
+              Developed By{' '}
+              <a
+                href="https://uwaberatelesphore.netlify.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-300 hover:text-blue-200 underline-offset-4 hover:underline transition-colors"
+              >
+                Telesphore Uwabera
+              </a>
             </p>
-            </div>
-         </div>
-       </div>
+          </div>
+        </div>
       </div>
     </footer>
   );
