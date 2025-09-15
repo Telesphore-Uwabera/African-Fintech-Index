@@ -1,5 +1,5 @@
 import React from 'react';
-import { Globe, Mail, Phone, MapPin, ExternalLink, Linkedin, Twitter, Facebook, Youtube, ChevronRight, Users, Award, Building2 } from 'lucide-react';
+import { Globe, Mail, Phone, MapPin, ExternalLink, Linkedin, Twitter, Facebook, Youtube, ChevronRight, Users } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -236,7 +236,7 @@ export const Footer: React.FC = () => {
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-3 sm:py-4">
           <div className="flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0">
             <div className="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm text-gray-400">
-              <p>&copy; 2024 University Partnership. All rights reserved.</p>
+              <p>&copy; {new Date().getFullYear()} University Partnership. All rights reserved.</p>
               <p className="text-xs">Funded by AFRETEC NETWORK</p>
             </div>
             
