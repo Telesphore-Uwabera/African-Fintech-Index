@@ -245,21 +245,16 @@ export const Footer: React.FC = () => {
               <a href="#terms" className="hover:text-white transition-colors whitespace-nowrap">Terms of Service</a>
               <a href="#accessibility" className="hover:text-white transition-colors whitespace-nowrap">Accessibility</a>
               <a href="#sitemap" className="hover:text-white transition-colors whitespace-nowrap">Sitemap</a>
-            </div>
-          </div>
-          {/* Developer Credit */}
-          <div className="mt-3 text-center">
-            <p className="text-[11px] sm:text-xs text-gray-400 mb-0">
-              Developed By{' '}
               <a
                 href="https://uwaberatelesphore.netlify.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-300 hover:text-blue-200 underline-offset-4 hover:underline transition-colors"
+                className="whitespace-nowrap text-blue-300 hover:text-blue-200 underline-offset-4 hover:underline transition-colors"
+                aria-label="Developer portfolio: Telesphore Uwabera"
               >
-                Telesphore Uwabera
+                Developed by Telesphore Uwabera
               </a>
-            </p>
+            </div>
           </div>
         </div>
       </div>
