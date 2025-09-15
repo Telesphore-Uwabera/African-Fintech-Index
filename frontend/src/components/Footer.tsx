@@ -248,6 +248,17 @@ export const Footer: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-3 sm:py-4">
+          <div className="flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0">
+            <div className="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm text-gray-400">
+            <p className="text-xs">
+                © <span id="current-year">2025</span> 
+                Developed By <a href="https://uwaberatelesphore.netlify.app/">Telesphore Uwabera</a>
+            </p>
+            </div>
+         </div>
+       </div>
       </div>
     </footer>
   );
