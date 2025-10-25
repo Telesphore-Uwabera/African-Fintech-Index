@@ -238,16 +238,30 @@ router.post('/bulk', authMiddleware, requireAnyRole(['admin', 'editor']), async 
       return res.status(400).json({ error: 'Data array is required' });
     }
     
-    const countryData = await CountryData.insertMany(data);
+    // Use bulkWrite with upsert to handle duplicates
+    const operations = data.map((item: any) => ({
+      updateOne: {
+        filter: { id: item.id, year: item.year },
+        update: { $set: item },
+        upsert: true
+      }
+    }));
+    
+    const result = await CountryData.bulkWrite(operations);
     
     res.status(201).json({
-      message: `Successfully added ${countryData.length} country data records`,
-      count: countryData.length,
-      data: countryData
+      message: `Successfully processed ${data.length} records. Inserted: ${result.upsertedCount}, Updated: ${result.modifiedCount}`,
+      count: data.length,
+      insertedCount: result.upsertedCount,
+      modifiedCount: result.modifiedCount,
+      matchedCount: result.matchedCount
     });
   } catch (err) {
     console.error('Error adding bulk country data:', err);
-    res.status(400).json({ error: 'Failed to add bulk country data' });
+    res.status(400).json({ 
+      error: 'Failed to add bulk country data',
+      details: err instanceof Error ? err.message : 'Unknown error'
+    });
   }
 });
 
