@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { CountryTable } from '../components/CountryTable';
 import { AfricaMapComplete } from '../components/AfricaMapComplete';
 import { getLocalShapefilePath } from '../utils/shapefileProcessor';
 import type { CountryData } from '../types';
+
+const siteUrl = 'https://africanfintechindex.netlify.app/countries';
 
 const CountriesPage: React.FC<{ selectedYear: number; onYearChange: (year: number) => void; availableYears: number[] }> = ({ selectedYear, onYearChange, availableYears }) => {
   const [hoveredCountry, setHoveredCountry] = useState<CountryData | null>(null);
@@ -33,7 +36,30 @@ const CountriesPage: React.FC<{ selectedYear: number; onYearChange: (year: numbe
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
-              <main className="flex-1 py-6 sm:py-10 space-y-6 sm:space-y-10 w-full">
+      <Helmet>
+        <title>Country Rankings | African Fintech Index Geographic Insights</title>
+        <meta
+          name="description"
+          content="Compare African countries on fintech readiness, innovation, regulation, and digital infrastructure using interactive maps and tables."
+        />
+        <meta
+          name="keywords"
+          content="African fintech country rankings, fintech readiness Africa, digital economy Africa, fintech leadership countries"
+        />
+        <link rel="canonical" href={siteUrl} />
+        <meta property="og:title" content="Country Rankings | African Fintech Index" />
+        <meta
+          property="og:description"
+          content="Visualize fintech performance across African nations with interactive choropleth maps and sortable rankings."
+        />
+        <meta property="og:url" content={siteUrl} />
+        <meta name="twitter:title" content="Country Rankings | African Fintech Index" />
+        <meta
+          name="twitter:description"
+          content="Explore country-level fintech benchmarks including innovation capacity, regulatory maturity, and startup density."
+        />
+      </Helmet>
+      <main className="flex-1 py-6 sm:py-10 space-y-6 sm:space-y-10 w-full">
         <div className="px-1">
           <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">Countries</h1>
           <div className="flex flex-col sm:flex-row items-start sm:items-center mb-4 sm:mb-6 gap-2 sm:gap-4">

@@ -111,6 +111,12 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex flex-col relative overflow-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:left-4 focus:top-4 focus:px-4 focus:py-2 focus:bg-white focus:text-blue-700 focus:rounded focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl"></div>
@@ -138,9 +144,13 @@ const AppContent: React.FC = () => {
       )}
       
       <div className="flex flex-row flex-1 relative z-10 w-full max-w-full min-w-0 overflow-hidden pt-20 lg:pt-24">
-        <main className={`flex-1 min-w-0 w-full max-w-full overflow-hidden px-2 sm:px-4 md:px-6 lg:px-8 pt-4 pb-6 text-black transition-all duration-300 ${
-          currentUser ? (sidebarCollapsed ? 'lg:ml-16 xl:ml-16' : 'lg:ml-64 xl:ml-64') : ''
-        }`}>
+        <main
+          id="main-content"
+          role="main"
+          className={`flex-1 min-w-0 w-full max-w-full overflow-hidden px-2 sm:px-4 md:px-6 lg:px-8 pt-4 pb-6 text-black transition-all duration-300 ${
+            currentUser ? (sidebarCollapsed ? 'lg:ml-16 xl:ml-16' : 'lg:ml-64 xl:ml-64') : ''
+          }`}
+        >
           <div className="w-full max-w-full min-w-0 overflow-hidden">
             <Routes>
               <Route path="/" element={<DashboardPage selectedYear={selectedYear || 2024} onYearChange={setSelectedYear} availableYears={availableYears} />} />

@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import type { User } from '../types';
+
+const restrictedHelmet = (
+  <Helmet>
+    <title>User Management | African Fintech Index Admin</title>
+    <meta name="robots" content="noindex,nofollow" />
+  </Helmet>
+);
 
 const UserManagementPage: React.FC = () => {
   const apiUrl = import.meta.env.VITE_API_URL || '/api';
@@ -185,9 +193,36 @@ const UserManagementPage: React.FC = () => {
     }
   };
 
+  if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'editor')) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
+        {restrictedHelmet}
+        <main className="flex-1 px-2 sm:px-4 py-6 sm:py-10 space-y-6 sm:space-y-10 w-full">You do not have access to this page.</main>
+      </div>
+    );
+  }
+
+  if (loadingUnverified || loadingUsers) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
+        {restrictedHelmet}
+        <main className="flex-1 px-2 sm:px-4 py-6 sm:py-10 space-y-6 sm:space-y-10 w-full">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">User Management</h1>
+          <div className="flex items-center justify-center">
+            <div className="text-center">
+              <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="text-gray-600 text-lg">Loading the latest user records...</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
-              <main className="flex-1 px-1 py-6 sm:py-10 space-y-6 sm:space-y-10 w-full">
+      {restrictedHelmet}
+      <main className="flex-1 px-1 py-6 sm:py-10 space-y-6 sm:space-y-10 w-full">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">User Management</h1>

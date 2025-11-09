@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /data-management
+Disallow: /user-management
+
+Sitemap: https://africanfintechindex.netlify.app/sitemap.xml

@@ -334,132 +334,215 @@ const Dashboard: React.FC<DashboardProps> = ({ selectedYear, onYearChange, avail
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-blue-300/10 to-purple-300/10 rounded-full blur-3xl"></div>
       </div>
       
-              <main className="flex-1 px-2 sm:px-1 pb-6 sm:pb-8 space-y-4 sm:space-y-6 lg:space-y-8 xl:space-y-10 relative z-10 w-full max-w-full min-w-0 overflow-hidden">
-          {/* Stats Overview */}
-          <div className="w-full max-w-full min-w-0 overflow-hidden">
-            <StatsCards stats={currentStats} />
-          </div>
-          
-          {/* Sub-component Cards */}
-          <div className="w-full max-w-full min-w-0 overflow-hidden">
-            <SubComponentCards data={currentData} />
-          </div>
-          
-          {/* Interactive Analytics */}
-          <div className="w-full max-w-full min-w-0 overflow-hidden">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
-              <InteractiveChart 
-                data={currentData} 
-                allYearsData={countryData} 
-                selectedYear={selectedYear}
-              />
+      <main className="flex-1 px-2 sm:px-1 pb-6 sm:pb-8 space-y-4 sm:space-y-6 lg:space-y-8 xl:space-y-10 relative z-10 w-full max-w-full min-w-0 overflow-hidden">
+        <section
+          id="dashboard"
+          aria-labelledby="dashboard-heading"
+          className="mx-auto w-full max-w-6xl bg-white/80 backdrop-blur-sm border border-blue-100 rounded-2xl shadow-sm p-4 sm:p-6 md:p-8"
+        >
+          <h2 id="dashboard-heading" className="text-xl sm:text-2xl font-bold text-blue-900 mb-3">
+            Comprehensive African Fintech Visibility
+          </h2>
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed mb-4">
+            The African Fintech Index aggregates research-led indicators, startup intelligence, and policy insights to illuminate how digital finance is reshaping markets across the continent. Explore the latest benchmarks on ecosystem maturity, capital deployment, and regulatory readiness to support investment decisions and inclusive growth strategies.
+          </p>
+          <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base text-gray-700">
+            <li>Compare countries on innovation capacity, infrastructure, talent, and regulatory preparedness.</li>
+            <li>Monitor startup traction, funding signals, and sector specialization with dynamic analytics.</li>
+            <li>Download trusted datasets to power research, policy design, investor diligence, and ecosystem planning.</li>
+          </ul>
+        </section>
+
+        <section id="dashboard-overview" aria-labelledby="overview-heading" className="w-full max-w-full min-w-0 overflow-hidden">
+          <h3 id="overview-heading" className="sr-only">Key performance indicators</h3>
+          <StatsCards stats={currentStats} />
+        </section>
+        
+        <section id="methodology" aria-labelledby="methodology-heading" className="w-full max-w-full min-w-0 overflow-hidden">
+          <h3 id="methodology-heading" className="sr-only">Methodology components</h3>
+          <SubComponentCards data={currentData} />
+        </section>
+        
+        <section id="analytics" aria-labelledby="analytics-heading" className="w-full max-w-full min-w-0 overflow-hidden">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+              <div>
+                <h3 id="analytics-heading" className="text-lg font-semibold text-gray-900">Interactive Analytics</h3>
+                <p className="text-sm text-gray-600">Track longitudinal trends, benchmark peer markets, and identify momentum shifts across African fintech ecosystems.</p>
+              </div>
             </div>
+            <InteractiveChart 
+              data={currentData} 
+              allYearsData={countryData} 
+              selectedYear={selectedYear}
+            />
           </div>
-          
-          {/* Main Content - Map (Full Width) */}
-          <div className="w-full max-w-full min-w-0 overflow-hidden">
+        </section>
+        
+        <section id="countries" aria-labelledby="countries-heading" className="w-full max-w-full min-w-0 overflow-hidden">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+              <div>
+                <h3 id="countries-heading" className="text-lg font-semibold text-gray-900">Geospatial Adoption Map</h3>
+                <p className="text-sm text-gray-600">Hover over each country to reveal fintech maturity scores, startup counts, and year-over-year trajectory.</p>
+              </div>
+              <button
+                type="button"
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                onClick={() => setUseNewMap((prev) => !prev)}
+              >
+                {useNewMap ? 'Switch to classic map' : 'View extended map insights'}
+              </button>
+            </div>
+            {useNewMap ? (
+              <div className="w-full min-w-0 h-64 sm:h-80 md:h-96 lg:h-[600px] xl:h-[700px] 2xl:h-[800px] overflow-hidden flex items-center justify-center">
+                <div className="w-full h-full max-w-6xl mx-auto">
+                  <AfricaMapComplete 
+                    data={currentData}
+                    shapefilePath={getLocalShapefilePath()}
+                    hoveredCountry={hoveredCountry}
+                    onCountryHover={setHoveredCountry}
+                    selectedYear={selectedYear}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="w-full min-w-0 h-64 sm:h-80 md:h-96 lg:h-[600px] xl:h-[700px] 2xl:h-[800px] overflow-hidden flex items-center justify-center">
+                <div className="w-full h-full max-w-6xl mx-auto">
+                  <AfricaMap 
+                    data={currentData}
+                    onCountryHover={setHoveredCountry}
+                    hoveredCountry={hoveredCountry}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+        
+        <section id="news" aria-labelledby="news-heading" className="w-full max-w-full min-w-0 overflow-hidden">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
+            <div className="mb-4">
+              <h3 id="news-heading" className="text-lg font-semibold text-gray-900">Latest African Fintech Headlines</h3>
+              <p className="text-sm text-gray-600">Stay current with regulatory updates, investment announcements, and milestone stories from leading innovators.</p>
+            </div>
+            <FinanceNews />
+          </div>
+        </section>
+        
+        <section id="startups" aria-labelledby="startups-heading" className="w-full max-w-full min-w-0 overflow-hidden">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
+            <div className="mb-4">
+              <h3 id="startups-heading" className="text-lg font-semibold text-gray-900">Fintech Startup Intelligence</h3>
+              <p className="text-sm text-gray-600">Filter by investment stage, business segment, or country to surface actionable partnership and investment opportunities.</p>
+            </div>
+            <FintechStartups currentUser={currentUser} selectedYear={selectedYear} />
+          </div>
+        </section>
+        
+        {/* Country Rankings Table */}
+        {currentData.length > 0 ? (
+          <section id="rankings" aria-labelledby="rankings-heading" className="w-full max-w-full min-w-0 overflow-hidden">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
-              {useNewMap ? (
-                <div className="w-full min-w-0 h-64 sm:h-80 md:h-96 lg:h-[600px] xl:h-[700px] 2xl:h-[800px] overflow-hidden flex items-center justify-center">
-                  <div className="w-full h-full max-w-6xl mx-auto">
-                    <AfricaMapComplete 
-                      data={currentData}
-                      shapefilePath={getLocalShapefilePath()}
-                      hoveredCountry={hoveredCountry}
-                      onCountryHover={setHoveredCountry}
-                      selectedYear={selectedYear}
-                    />
-                  </div>
-                </div>
+              <div className="mb-4">
+                <h3 id="rankings-heading" className="text-lg font-semibold text-gray-900">Country Benchmark Table</h3>
+                <p className="text-sm text-gray-600">Sort and search the full index to compare fintech readiness indicators, growth trajectories, and investment benchmarks.</p>
+              </div>
+              <CountryTable data={currentData} selectedYear={selectedYear} />
+            </div>
+          </section>
+        ) : (
+          <section id="rankings" aria-labelledby="rankings-heading" className="w-full max-w-full min-w-0 overflow-hidden">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 md:p-12 text-center w-full max-w-full min-w-0 overflow-hidden">
+              <div className="text-gray-400 mb-4">
+                <svg className="w-12 h-12 sm:w-16 sm:h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No Data Available</h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-4">
+                {currentUser?.role === 'admin' 
+                  ? `Upload a CSV or Excel file to see country rankings for ${selectedYear}`
+                  : `Admin login required to upload data for ${selectedYear}`}
+              </p>
+              <p className="text-xs sm:text-sm text-gray-500">Make sure to include year and fintech companies data in your file</p>
+            </div>
+          </section>
+        )}
+
+        <section
+          id="faq"
+          aria-labelledby="faq-heading"
+          className="w-full max-w-full min-w-0 overflow-hidden bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 md:p-8"
+        >
+          <h3 id="faq-heading" className="text-lg font-semibold text-gray-900 mb-4">Frequently Asked Questions</h3>
+          <div className="space-y-3">
+            <details className="group border border-gray-200 rounded-lg p-3">
+              <summary className="cursor-pointer text-sm sm:text-base font-medium text-gray-900 flex items-center justify-between">
+                How often is the African Fintech Index updated?
+                <span className="text-blue-600 group-open:rotate-180 transition-transform">v</span>
+              </summary>
+              <p className="mt-2 text-sm text-gray-700">
+                The index ingests new startup submissions and market data on a rolling basis, with an official refresh published every quarter to reflect verified funding events, regulatory announcements, and ecosystem milestones.
+              </p>
+            </details>
+            <details className="group border border-gray-200 rounded-lg p-3">
+              <summary className="cursor-pointer text-sm sm:text-base font-medium text-gray-900 flex items-center justify-between">
+                Which indicators influence a country's fintech readiness score?
+                <span className="text-blue-600 group-open:rotate-180 transition-transform">v</span>
+              </summary>
+              <p className="mt-2 text-sm text-gray-700">
+                Scores blend quantitative signals such as mobile money penetration, venture capital inflows, broadband reach, and policy maturity alongside qualitative expert assessments from our academic and industry partners.
+              </p>
+            </details>
+            <details className="group border border-gray-200 rounded-lg p-3">
+              <summary className="cursor-pointer text-sm sm:text-base font-medium text-gray-900 flex items-center justify-between">
+                Can I contribute new data or request analytical support?
+                <span className="text-blue-600 group-open:rotate-180 transition-transform">v</span>
+              </summary>
+              <p className="mt-2 text-sm text-gray-700">
+                Yes. Use the data management workspace to upload authenticated datasets or contact our research team for tailored insight briefings, custom dashboards, or capacity-building workshops.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        {/* Admin: Unverified Users */}
+        {currentUser?.role === 'admin' && (
+          <div className="w-full max-w-full min-w-0 overflow-hidden">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 md:p-6 mb-4 sm:mb-6">
+              <h3 className="text-base sm:text-lg font-semibold mb-4 text-black">Unverified Users</h3>
+              {loadingUnverified ? (
+                <p>Loading...</p>
+              ) : unverifiedUsers.length === 0 ? (
+                <p>No unverified users.</p>
               ) : (
-                <div className="w-full min-w-0 h-64 sm:h-80 md:h-96 lg:h-[600px] xl:h-[700px] 2xl:h-[800px] overflow-hidden flex items-center justify-center">
-                  <div className="w-full h-full max-w-6xl mx-auto">
-                    <AfricaMap 
-                      data={currentData}
-                      onCountryHover={setHoveredCountry}
-                      hoveredCountry={hoveredCountry}
-                    />
-                  </div>
-                </div>
+                <ul className="space-y-2">
+                  {unverifiedUsers.map(user => (
+                    <li key={user._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-2 gap-2">
+                      <span className="text-black text-sm sm:text-base">
+                        {user.email} ({user.role})
+                      </span>
+                      <button
+                        className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-sm w-fit"
+                        onClick={() => handleVerifyUser(user._id)}
+                      >
+                        Verify
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </div>
-          
-          {/* Finance News (Beneath Map) */}
-          <div className="w-full max-w-full min-w-0 overflow-hidden">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
-              <FinanceNews />
-            </div>
-          </div>
-          
-          {/* Fintech Startups */}
-          <div className="w-full max-w-full min-w-0 overflow-hidden">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
-              <FintechStartups currentUser={currentUser} selectedYear={selectedYear} />
-            </div>
-          </div>
-          
-          {/* Country Rankings Table */}
-          {currentData.length > 0 ? (
-            <div className="w-full max-w-full min-w-0 overflow-hidden">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 sm:p-3 md:p-4 lg:p-6 w-full max-w-full min-w-0 overflow-hidden">
-                <CountryTable data={currentData} selectedYear={selectedYear} />
-              </div>
-            </div>
-          ) : (
-            <div className="w-full max-w-full min-w-0 overflow-hidden">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 md:p-12 text-center w-full max-w-full min-w-0 overflow-hidden">
-                <div className="text-gray-400 mb-4">
-                  <svg className="w-12 h-12 sm:w-16 sm:h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No Data Available</h3>
-                <p className="text-sm sm:text-base text-gray-600 mb-4">
-                  {currentUser?.role === 'admin' 
-                    ? `Upload a CSV or Excel file to see country rankings for ${selectedYear}`
-                    : `Admin login required to upload data for ${selectedYear}`}
-                </p>
-                <p className="text-xs sm:text-sm text-gray-500">Make sure to include year and fintech companies data in your file</p>
-              </div>
-            </div>
-          )}
-          {/* Admin: Unverified Users */}
-          {currentUser?.role === 'admin' && (
-            <div className="w-full max-w-full min-w-0 overflow-hidden">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 md:p-6 mb-4 sm:mb-6">
-                <h3 className="text-base sm:text-lg font-semibold mb-4 text-black">Unverified Users</h3>
-                {loadingUnverified ? (
-                  <p>Loading...</p>
-                ) : unverifiedUsers.length === 0 ? (
-                  <p>No unverified users.</p>
-                ) : (
-                  <ul className="space-y-2">
-                    {unverifiedUsers.map(user => (
-                      <li key={user._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-2 gap-2">
-                        <span className="text-black text-sm sm:text-base">
-                          {user.email} ({user.role})
-                        </span>
-                        <button
-                          className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-sm w-fit"
-                          onClick={() => handleVerifyUser(user._id)}
-                        >
-                          Verify
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          )}
-          {/* Admin: All Users */}
-          {currentUser?.role === 'admin' && (
-            <div id="user-management" className="w-full max-w-full min-w-0 overflow-hidden">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 md:p-6 mb-4 sm:mb-6">
-                <h3 className="text-base sm:text-lg font-semibold mb-4">All Users</h3>
-                {/* Register New User Form */}
-                <div className="mb-6">
+        )}
+        {/* Admin: All Users */}
+        {currentUser?.role === 'admin' && (
+          <div id="user-management" className="w-full max-w-full min-w-0 overflow-hidden">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 md:p-6 mb-4 sm:mb-6">
+              <h3 className="text-base sm:text-lg font-semibold mb-4">All Users</h3>
+              {/* Register New User Form */}
+              <div className="mb-6">
                   <h4 className="text-sm sm:text-md font-semibold mb-2">Register New User</h4>
                   <form
                     className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"
