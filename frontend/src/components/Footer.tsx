@@ -260,7 +260,7 @@ export const Footer: React.FC = () => {
                 className="whitespace-nowrap text-blue-300 hover:text-blue-200 underline-offset-4 hover:underline transition-colors"
                 aria-label="Developer portfolio: Telesphore Uwabera"
               >
-                Developed by Telesphore Uwabera
+                Feel free to contact the developer.
               </a>
             </div>
           </div>
