@@ -213,6 +213,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
     
     steps:
       - name: Download artifact from build job
@@ -224,9 +226,35 @@ jobs:
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
-          app-name: 'african-fintech-index'
+          app-name: 'african-fintech-index-ezbxakeecxcqdufu'
           slot-name: 'Production'
           package: .
-
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_5F5035005A744F81879BD819CB24B7D3 }}
+      
+      - name: 'Deployment Status'
+        if: failure()
+        run: |
+          echo "::error::❌ Deployment failed!"
+          echo ""
+          echo "🔧 FIX REQUIRED: 'Site Disabled (CODE: 403)' Error"
+          echo ""
+          echo "Your Azure Web App is currently disabled or stopped."
+          echo "Follow these steps to fix it:"
+          echo ""
+          echo "1. Go to Azure Portal: https://portal.azure.com"
+          echo "2. Search for: african-fintech-index-ezbxakeecxcqdufu"
+          echo "3. Click on your Web App"
+          echo "4. On the Overview page, click the 'Start' button"
+          echo "5. Wait for status to show 'Running' (30-60 seconds)"
+          echo "6. Go to Configuration → General settings"
+          echo "7. Enable 'Always On' if available"
+          echo "8. Click 'Save'"
+          echo "9. Re-run this workflow"
+          echo ""
+          echo "📋 See AZURE_SITE_DISABLED_FIX.md for detailed instructions"
+          echo ""
+          echo "💡 Other checks:"
+          echo "   - Verify Azure subscription is active"
+          echo "   - Check App Service Plan is not paused"
+          echo "   - Review billing status"
 
