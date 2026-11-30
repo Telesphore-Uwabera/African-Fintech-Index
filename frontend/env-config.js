@@ -1,7 +1,7 @@
 // Production Environment Configuration
-// Azure Backend API URL for deployed site
+// Render backend API URL for the deployed site
 export const config = {
-  API_URL: 'https://african-fintech-index-ezbxakeecxcqdufu.westcentralus-01.azurewebsites.net/api',
+  API_URL: 'https://african-fintech-index.onrender.com/api',
   ENVIRONMENT: 'production'
 };
 

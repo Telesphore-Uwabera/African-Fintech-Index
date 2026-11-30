@@ -28,7 +28,8 @@ console.log('🔐 JWT_SECRET value:', process.env.JWT_SECRET ? `${process.env.JW
 console.log('🔐 JWT_SECRET length:', process.env.JWT_SECRET?.length || 0);
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
+const HOST = '0.0.0.0';
 
 // app.use(cors({
 //   origin: [
@@ -88,7 +89,8 @@ app.get('/test', (req: Request, res: Response) => {
   });
 });
 
-// Health check endpoint for Azure
+// Health check endpoint. Returns immediately so a platform probe
+// does not wait on MongoDB.
 app.get('/health', (req: Request, res: Response) => {
   res.status(200).json({
     status: 'healthy',
@@ -116,10 +118,10 @@ app.use('/api/startups', startupsRoutes);
 app.use('/api/country-data', countryDataRoutes);
 app.use('/api/news', newsRoutes);
 
-// Start server immediately for Azure health checks (don't wait for MongoDB)
-const server = app.listen(PORT, () => {
-  console.log(`✅ Server running on port ${PORT}`);
-  console.log(`🏥 Health check available at: http://localhost:${PORT}/health`);
+// Start listening before MongoDB connects so health checks can pass.
+const server = app.listen(PORT, HOST, () => {
+  console.log(`✅ Server running on http://${HOST}:${PORT}`);
+  console.log(`🏥 Health check available at: http://${HOST}:${PORT}/health`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`🚀 NEW DEPLOYMENT SUCCESSFUL!`);
   

@@ -1,0 +1,51 @@
+# Render Blueprint for the African Fintech Index API.
+# The React app stays on Netlify and proxies /api to this service.
+# Render injects PORT. Do not set PORT here (Azure used 5000).
+services:
+  - type: web
+    name: african-fintech-index
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm install --include=dev && npm run build:backend
+    startCommand: npm run start:backend
+    autoDeployTrigger: commit
+    healthCheckPath: /health
+    envVars:
+      # Matches the Azure workflow's Node.js 22.x. Takes precedence over engines.
+      - key: NODE_VERSION
+        value: "22.23.4"
+      - key: NODE_ENV
+        value: production
+      # Non-secret mail settings previously set on the Azure Web App.
+      # Free web services cannot open outbound SMTP ports 587, 465, or 25.
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: TWILIO_SENDER_NAME
+        value: African Fintech Index
+      # Secrets. Values are entered in the Render Dashboard on first Blueprint sync.
+      # They previously lived in the Azure Web App application settings.
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+      - key: ADMIN_PHONE
+        sync: false
+      # Code reads ADMIN_CONTACT_EMAIL. Azure stored the same address as ADMIN_EMAIL.
+      - key: ADMIN_CONTACT_EMAIL
+        sync: false

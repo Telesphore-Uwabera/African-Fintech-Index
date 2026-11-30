@@ -1,0 +1,5 @@
+# Proxy API calls to the Render backend. The GitHub Action deploy publishes
+# frontend/dist, which includes this file. If Render assigns a different host,
+# update the target here and in netlify.toml.
+/api/*  https://african-fintech-index.onrender.com/api/:splat  200!
+/*      /index.html  200

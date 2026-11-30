@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "African Fintech Index - Interactive dashboard for fintech data across African countries",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "workspaces": [
     "frontend",
     "backend"
