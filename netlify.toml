@@ -6,10 +6,11 @@
 [build.environment]
   NODE_VERSION = "20"
 
-# Proxy API calls during production to the Azure backend
+# Proxy API calls during production to the Render backend.
+# If Render assigns a different onrender.com host, update this target.
 [[redirects]]
   from = "/api/*"
-  to = "https://african-fintech-index-ezbxakeecxcqdufu.westcentralus-01.azurewebsites.net/api/:splat"
+  to = "https://african-fintech-index.onrender.com/api/:splat"
   status = 200
   force = true
 

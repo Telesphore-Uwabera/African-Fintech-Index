@@ -3,7 +3,7 @@
 > A comprehensive research platform tracking financial technology development across Africa, providing insights into digital innovation, investment flows, and regulatory landscapes.
 
 [![Deployment Status](https://img.shields.io/badge/Status-Deployed-brightgreen)](https://africanfintechindex.netlify.app)
-[![Backend](https://img.shields.io/badge/Backend-Azure%20App%20Service-blue)](https://african-fintech-index-ezbxakeecxcqdufu.westcentralus-01.azurewebsites.net)
+[![Backend](https://img.shields.io/badge/Backend-Render-blue)](https://african-fintech-index.onrender.com)
 [![Frontend](https://img.shields.io/badge/Frontend-Netlify-purple)](https://africanfintechindex.netlify.app)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -73,18 +73,18 @@ The African Fintech Index is a collaborative research initiative that provides c
 - **Nodemailer** for email notifications
 
 ### Infrastructure
-- **Azure App Service** for backend hosting
+- **Render** for backend hosting
 - **Netlify** for frontend hosting
-- **GitHub Actions** for CI/CD
+- **GitHub Actions** for CI
 - **MongoDB Atlas** for database hosting
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
+- Node.js 22.x
 - npm or yarn
 - MongoDB Atlas account
-- Azure account (for deployment)
+- Render account (for deployment)
 
 ### Development Setup
 
@@ -135,9 +135,9 @@ npm run build:backend
 ```
 African-Fintech-Index/
 ├── .github/
-│   └── workflows/              # GitHub Actions CI/CD
-│       └── main_afrifinitech.yml
-├── backend/                    # Node.js + Express backend
+│   └── workflows/
+│       └── ci.yml             # Install and build check
+├── backend/                    # Node.js + Express API
 │   ├── src/
 │   │   ├── routes/            # API routes
 │   │   ├── models/            # MongoDB models
@@ -145,9 +145,8 @@ African-Fintech-Index/
 │   │   ├── utils/             # Utility functions
 │   │   └── index.ts           # Main server file
 │   ├── dist/                  # Compiled JavaScript
-│   ├── azure.yaml            # Azure configuration
 │   └── package.json          # Backend dependencies
-├── frontend/                   # React frontend
+├── frontend/                   # React frontend (hosted on Netlify)
 │   ├── src/
 │   │   ├── components/        # React components
 │   │   ├── pages/            # Page components
@@ -156,28 +155,80 @@ African-Fintech-Index/
 │   │   └── types/            # TypeScript types
 │   ├── public/               # Static assets
 │   └── package.json          # Frontend dependencies
-├── docs/                      # Documentation
+├── render.yaml                # Render Blueprint for the API
+├── netlify.toml               # Netlify build and /api proxy
 └── package.json              # Root workspace config
 ```
 
 ## 🌐 Deployment
 
 ### Current Deployment Status
-- **Frontend**: [Netlify](https://africanfintechindex.netlify.app) ✅
-- **Backend**: [Azure App Service](https://african-fintech-index-ezbxakeecxcqdufu.westcentralus-01.azurewebsites.net) ✅
-- **Database**: MongoDB Atlas ✅
-- **CI/CD**: GitHub Actions ✅
+- **Frontend**: [Netlify](https://africanfintechindex.netlify.app)
+- **Backend**: [Render](https://african-fintech-index.onrender.com) web service `african-fintech-index`
+- **Database**: MongoDB Atlas
+- **CI**: GitHub Actions installs dependencies and builds the frontend and backend on every push to `main` and every pull request. Render deploys the API from `main` on its own. There is no deploy step in GitHub Actions.
 
 ### Deployment URLs
 - **Live Application**: https://africanfintechindex.netlify.app
-- **API Endpoint**: https://african-fintech-index-ezbxakeecxcqdufu.westcentralus-01.azurewebsites.net
-- **Health Check**: https://african-fintech-index-ezbxakeecxcqdufu.westcentralus-01.azurewebsites.net/health
+- **API Endpoint**: https://african-fintech-index.onrender.com
+- **Health Check**: https://african-fintech-index.onrender.com/health
 
-### Deployment Process
-1. **Automatic**: Push to `main` branch triggers GitHub Actions
-2. **Backend**: Builds TypeScript and deploys to Azure
-3. **Frontend**: Builds React app and deploys to Netlify
-4. **Database**: MongoDB Atlas handles data persistence
+The browser calls `/api` on the Netlify site. `netlify.toml` and `frontend/public/_redirects` proxy those requests to the Render API. If Render assigns a different `onrender.com` host when the service is created, update both files to that host.
+
+### Render service
+Defined in `render.yaml`:
+
+| Setting | Value |
+| --- | --- |
+| Type | Web service |
+| Name | `african-fintech-index` |
+| Runtime | Node |
+| Plan | Free |
+| Region | Oregon |
+| Branch | `main` |
+| Auto-deploy | On each commit to `main` |
+| Node.js | `22.23.4` (`NODE_VERSION`; `engines` allows `22.x`, the same major line as the retired Azure workflow) |
+| Build | `npm install --include=dev && npm run build:backend` |
+| Start | `npm run start:backend` (`node dist/index.js` in `backend/`) |
+| Health check | `/health` |
+| Listen address | `0.0.0.0` and `process.env.PORT` (fallback `5000` for local development) |
+
+Render sets `PORT` itself. Do not copy the old Azure value `PORT=5000`.
+
+### First-time setup
+After this Blueprint is on `main`, open:
+
+https://dashboard.render.com/blueprint/new?repo=https://github.com/Telesphore-Uwabera/African-Fintech-Index
+
+Use the Render account that should own the service, review the service, and fill in the secret environment variables. Do not commit their values.
+
+| Variable | Required | Previously |
+| --- | --- | --- |
+| `MONGO_URI` | Yes | Azure application setting. MongoDB Atlas connection string. |
+| `JWT_SECRET` | Yes | Azure application setting. Existing sessions were signed with this value. |
+| `SMTP_USER` | For email | Azure application setting. |
+| `SMTP_PASS` | For email | Azure application setting. |
+| `SMTP_FROM` | For email | Azure application setting. |
+| `TWILIO_ACCOUNT_SID` | For SMS | Azure application setting. |
+| `TWILIO_AUTH_TOKEN` | For SMS | Azure application setting. |
+| `TWILIO_PHONE_NUMBER` | For SMS | Azure application setting. |
+| `ADMIN_PHONE` | No | Azure application setting. The code falls back to its built-in number when this is unset. |
+| `ADMIN_CONTACT_EMAIL` | No | The code reads this name. Azure stored the address as `ADMIN_EMAIL`. The code falls back to its built-in address when this is unset. |
+
+`NODE_ENV`, `NODE_VERSION`, `SMTP_HOST`, `SMTP_PORT`, and `TWILIO_SENDER_NAME` are set in `render.yaml`. `FRONTEND_URL` was an Azure setting and is not read by the server.
+
+The same names and previous values are recorded in `azure-env-variables.json` and `backend/azure.yaml`. Those files are historical Azure configuration. Copy the values into the Render Dashboard, then rotate them, because they are already in the git history.
+
+### Free-plan limits
+The free web service spins down after 15 minutes without traffic. The next request waits about a minute while it starts.
+
+Render blocks outbound SMTP on ports 25, 465, and 587 for free web services. The API is still configured for Gmail on port 587, so email notifications will not leave the free instance. SMS uses the Twilio HTTPS API and is not affected. MongoDB Atlas is not affected. A paid Render instance can open port 587 if email must keep using the current SMTP settings.
+
+### Deployment process
+1. Push to `main` runs the CI build.
+2. Render builds the backend and starts it when that push lands on `main`.
+3. Changes under `frontend/` still publish the React app to Netlify.
+4. MongoDB Atlas stores the data. Render does not provision a database.
 
 ## 📚 API Documentation
 
@@ -252,7 +303,7 @@ rm -rf node_modules package-lock.json
 npm install
 
 # Check Node.js version
-node --version  # Should be 18+
+node --version  # Should be 22.x
 
 # Verify environment variables
 cat backend/.env
@@ -260,10 +311,11 @@ cat frontend/.env
 ```
 
 #### Deployment Issues
-1. **Check GitHub Actions**: View deployment logs
-2. **Azure Portal**: Check application logs
-3. **MongoDB Atlas**: Verify database connection
-4. **Environment Variables**: Ensure all required vars are set
+1. **Check GitHub Actions**: The CI workflow confirms that install and build succeed
+2. **Render Dashboard**: Check the build and runtime logs for `african-fintech-index`
+3. **MongoDB Atlas**: Verify `MONGO_URI` and that the Atlas network access allows the Render service
+4. **Environment Variables**: Set every `sync: false` secret in the Render Dashboard before expecting the API to serve data
+5. **Health check**: `GET /health` returns 200 without waiting for MongoDB. Database errors show up in the logs and on the API routes, not on `/health`
 
 #### Build Issues
 ```bash
@@ -294,7 +346,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**Last Updated**: September 2024  
+**Last Updated**: November 2026  
 **Version**: 1.0.0  
 **Status**: Production Ready ✅
 
